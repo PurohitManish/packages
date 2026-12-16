@@ -1,3 +1,7 @@
+## 18.2.2
+
+- Fixes an assertion failure when popping the last route of a `StatefulShellRoute` branch with an `onExit` callback.
+
 ## 18.2.1
 
 - Documents that a `GoRouter` should be created once and not inside `build`.

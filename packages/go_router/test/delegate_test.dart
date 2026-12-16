@@ -126,6 +126,49 @@ Future<GoRouter> createGoRouterWithStatefulShellRouteAndPopScopes(
 
 void main() {
   group('pop', () {
+    testWidgets('Cannot remove the last match when a shell branch root has onExit', (
+      WidgetTester tester,
+    ) async {
+      final branchKey = GlobalKey<NavigatorState>();
+
+      final router = GoRouter(
+        initialLocation: '/a',
+        routes: <RouteBase>[
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: <StatefulShellBranch>[
+              StatefulShellBranch(
+                navigatorKey: branchKey,
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: '/a',
+                    builder: (_, _) => const Text('A'),
+                    onExit: (_, _) async => true,
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: <RouteBase>[GoRoute(path: '/b', builder: (_, _) => const Text('B'))],
+              ),
+            ],
+          ),
+        ],
+      );
+
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpAndSettle();
+
+      expect(find.text('A'), findsOneWidget);
+
+      branchKey.currentState!.pop();
+      await tester.pumpAndSettle();
+
+      expect(router.routerDelegate.currentConfiguration.matches, isNotEmpty);
+      expect(find.text('A'), findsOneWidget);
+    });
+
     testWidgets('restore() update currentConfiguration in pop()', (WidgetTester tester) async {
       final valueNotifier = ValueNotifier<int>(0);
       final GoRouter goRouter = await createGoRouter(

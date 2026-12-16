@@ -166,7 +166,7 @@ class GoRouterDelegate extends RouterDelegate<RouteMatchList> with ChangeNotifie
           metadata: currentConfiguration.metadataFor(leafMatch),
         ),
       );
-      if (onExitResult) {
+      if (onExitResult && currentConfiguration.remove(match).isNotEmpty) {
         _completeRouteMatch(result, match);
       }
     });
